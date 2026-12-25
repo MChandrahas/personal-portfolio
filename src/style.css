@@ -67,7 +67,7 @@ html:not(.awake) #home, html:not(.awake) #open-index { visibility: hidden; }
 .tag.near b { font-size: 1.3rem; }
 .tag.near::after { content: 'Look inside'; display: inline-block; margin-top: .25rem; font-weight: 700; border-bottom: 3px solid; }
 
-#says { position: absolute; left: 50%; bottom: 13%; translate: -50% 0; width: max-content; max-width: min(90vw, 34rem); font: 400 clamp(1.5rem, 3.4vw, 2.3rem)/1.1 var(--show); text-align: center; color: var(--paper); paint-order: stroke; -webkit-text-stroke: 9px var(--ink); stroke-linejoin: round; pointer-events: none; opacity: 0; transition: opacity .3s; }
+#says { position: absolute; left: 50%; bottom: max(13%, 7.5rem); translate: -50% 0; width: max-content; max-width: min(90vw, 34rem); font: 400 clamp(1.5rem, 3.4vw, 2.3rem)/1.1 var(--show); text-align: center; color: var(--paper); paint-order: stroke; -webkit-text-stroke: 9px var(--ink); stroke-linejoin: round; pointer-events: none; opacity: 0; transition: opacity .3s; }
 #says.on { opacity: 1; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes pop { from { scale: .5; rotate: -5deg; } }
 html:not(.awake) #says { bottom: auto; top: 74%; }
@@ -168,5 +168,6 @@ html:not(.awake) #says { bottom: auto; top: 74%; }
   #plain article { grid-column: 1; }
   #plain section > h2 { grid-row: auto; }
 }
+@media (max-width: 380px) { #bar { padding: .6rem; gap: .25rem; } #bar button, #bar a { padding: .2rem .4rem; border-width: 2px; } #bar #home { font-size: 1rem; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media print { #world, .return, .skip { display: none !important; } #plain { display: block !important; padding: 0; } }

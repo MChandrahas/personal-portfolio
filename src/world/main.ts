@@ -27,7 +27,7 @@ const hare = makeHare(); scene.add(hare.root);
 let W = 1, H = 1, dpr = 1, quality = 1, moonPx = 100, raise = 0; // raise: how far the cover moon sits above the middle, to leave room for words on a phone
 const DIST = () => { const f = Math.tan((cam.fov * Math.PI) / 360), want = moonPx / (H / 2); return R / Math.sin(Math.atan(want * f)); };
 function resize() {
-  W = innerWidth; H = innerHeight; moonPx = Math.min(W * 0.272, H * 0.3); raise = W < H ? H * 0.1 : 0; cam.aspect = W / H; cam.fov = W < H ? 62 : 50;
+  W = innerWidth; H = innerHeight; moonPx = Math.min(W * (W > H ? 0.186 : 0.272), H * 0.3); raise = W < H ? H * 0.1 : 0; cam.aspect = W / H; cam.fov = W < H ? 62 : 50;
   dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3.4e6 / (W * H))) * quality; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); press.size(W, H, dpr);
   drawTitle();
 }
