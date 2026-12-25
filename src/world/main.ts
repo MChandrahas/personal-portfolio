@@ -78,7 +78,7 @@ const free = (o: THREE.Object3D) => o.traverse((x) => { if (x instanceof THREE.M
 
 // ---- build everything from the content file. The portal calls this again on every edit.
 function build(c: Content) {
-  content = c; const reopen = opened?.p.id; free(world); world.clear(); clickable.length = 0; $('#tags').innerHTML = '';
+  content = c; const reopen = opened?.p.id, was = opened?.d, old = [...world.children]; world.clear(); clickable.length = 0; $('#tags').innerHTML = '';
   const live = c.places.filter((p) => !p.hidden && TOYS[p.kind]);
   setPads(live.map((p) => dirOf(p.lon, p.lat))); planet.reshape();
   spots = live.map((p) => {
@@ -98,7 +98,9 @@ function build(c: Content) {
   const stone = new THREE.IcosahedronGeometry(0.5, 1); { const p = stone.attributes.position; const v = new V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(0.85 + 0.3 * Math.abs(Math.sin(v.x * 9 + v.y * 5 + v.z * 7))); p.setXYZ(i, v.x, v.y * 0.7, v.z); } stone.setAttribute('normal', p.clone()); } sc.add(stone, inkMat({ role: 'moon', id: 0.25 }), sc.spots(110, (k) => 0.5 + k * k * 2.4));
   STRAYS.forEach((s) => { if (s.state === 0) stand(s.toy.group, s.d, tangent(SUN, s.d)); });
   $('#plain').innerHTML = plainHtml(c); drawIndex(); drawTitle();
-  opened = null; refresh = null; const again = spots.find((s) => s.p.id === reopen); if (again) openCard(again, false); else if (reopen) closeCard();
+  opened = null; refresh = null; old.forEach(free); // after the new ones exist, so the shaders stay warm
+  const again = spots.find((s) => s.p.id === reopen); if (again && was && again.d.angleTo(was) > 0.01) { u.copy(landing(again)); tangent(again.d, u, f); cf.copy(f); }
+  const y = $('#card').scrollTop; if (again) { openCard(again, false); $('#card').scrollTop = y; } else if (reopen) closeCard();
 }
 
 // ---- words on the page
@@ -108,7 +110,7 @@ function drawTitle() {
   $('#who').textContent = `${content.me.role}. ${content.me.intro}`; $('#status').textContent = content.me.status; $('#home').textContent = content.me.first;
 }
 function drawIndex() {
-  const el = $('#index ul'); el.innerHTML = (Object.keys(SECTIONS) as Section[]).map((k) => { const list = spots.filter((s) => s.p.section === k); return list.length ? `<li><h3>${SECTIONS[k]}</h3>${list.map((s) => `<button data-go="${s.p.id}"><b>${esc(s.p.title)}</b><span>${esc(s.p.sign)}${stats.visited.has(s.p.id) ? ', visited' : ''}</span></button>`).join('')}</li>` : ''; }).join('');
+  const el = $('#index ul'); $('#story').textContent = content.me.nameStory; el.innerHTML = (Object.keys(SECTIONS) as Section[]).map((k) => { const list = spots.filter((s) => s.p.section === k); return list.length ? `<li><h3>${SECTIONS[k]}</h3>${list.map((s) => `<button data-go="${s.p.id}"><b>${esc(s.p.title)}</b><span>${esc(s.p.sign)}${stats.visited.has(s.p.id) ? ', visited' : ''}</span></button>`).join('')}</li>` : ''; }).join('');
   el.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { $<HTMLDialogElement>('#index').close(); travel(spots.find((s) => s.p.id === b.dataset.go)!); }));
 }
 let sayTimer = 0;
@@ -298,8 +300,9 @@ function step(dt: number, t: number) {
 
 setInks(content.inks.festival); resize(); build(content); addEventListener('resize', () => { resize(); aim(); });
 if (preview) {
-  state = 'awake'; html.classList.add('awake', 'preview'); zoomT = zoom = 1;
-  addEventListener('message', (e) => { if (e.origin !== location.origin || e.source !== parent) return; if (e.data?.content) build(e.data.content); if (e.data?.show) { const s = spots.find((x) => x.p.id === e.data.show); if (s && opened !== s) travel(s); } if (e.data?.show === '') { closeCard(); lookDown(); } });
+  html.classList.add('preview'); let wanted = '';
+  addEventListener('message', (e) => { if (e.origin !== location.origin || e.source !== parent) return; if (e.data?.content) build(e.data.content); if (e.data?.show !== undefined) wanted = e.data.show;
+    const s = spots.find((x) => x.p.id === wanted); if (s) { if (opened !== s && !flight) travel(s); return; } if (e.data?.show === undefined || flight) return; closeCard(); orbit.set(0.24, 0.1, 1).normalize(); orbitUp.set(0, 1, 0); zoomT = 1; if (e.data.cover) { state = 'asleep'; tickle = 0; html.classList.remove('awake'); } else { state = 'awake'; html.classList.add('awake'); } });
   parent.postMessage({ ready: true }, location.origin);
 }
 route(); html.classList.add('ready'); requestAnimationFrame(frame);

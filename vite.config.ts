@@ -7,6 +7,9 @@ import { esc, plainHtml } from './src/plain.ts';
 /** Prints the content into the HTML, so it's readable by search engines and without JavaScript. */
 const prerender = (): Plugin => ({
   name: 'prerender',
+  // The portal reads the published content from here, and watches it to see when a new version is live.
+  configureServer: (s) => { s.middlewares.use('/content.json', (_, res) => { res.setHeader('Content-Type', 'application/json'); res.end(readFileSync('content/content.json')); }); },
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'content.json', source: readFileSync('content/content.json') }); },
   transformIndexHtml: {
     order: 'pre',
     handler(html, { filename }) {

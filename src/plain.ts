@@ -27,7 +27,7 @@ export function plainHtml(c: Content): string {
   return (
     `<header><h1>${esc(me.first)} ${esc(me.last)}</h1><p class="lead">${esc(me.role)}. ${esc(me.intro)}</p>` +
     `<p class="links"><a href="mailto:${esc(me.email)}">${esc(me.email)}</a><a href="${esc(safeUrl(me.linkedin))}">LinkedIn</a><a href="${esc(safeUrl(me.github))}">GitHub</a></p>` +
-    `<p class="status">${esc(me.status)}</p></header>` +
+    `<p class="status">${esc(me.status)}</p><p class="story">${esc(me.nameStory)}</p></header>` +
     order
       .map((s) => {
         const list = c.places.filter((p) => p.section === s && !p.hidden);

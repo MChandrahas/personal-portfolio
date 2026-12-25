@@ -125,6 +125,8 @@ html:not(.awake) #says { bottom: auto; top: 74%; }
 #index { margin: auto; width: min(56rem, 94vw); max-height: 90dvh; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); padding: 1.5rem; user-select: none; }
 #index::backdrop { background: color-mix(in srgb, var(--ink) 65%, transparent); }
 #index h2 { font-size: 2.2rem; }
+#story { max-width: 38rem; margin-top: .5rem; }
+#plain .story { max-width: 36rem; margin-top: .6rem; }
 #index ul { list-style: none; padding: 0; margin-top: 1.2rem; columns: 17rem auto; column-gap: 1.5rem; }
 #index li { break-inside: avoid; padding-bottom: 1.2rem; }
 #index h3 { font: 700 1rem/1.4 var(--text); border-bottom: 3px solid var(--ink); }
