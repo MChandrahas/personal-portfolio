@@ -1,0 +1,164 @@
+{
+  "site": {
+    "title": "Chandrahas Maddineni, software engineer",
+    "description": "Chandra is moon. Hāsa is laughter. Tickle the moon, fall onto its face, and explore the work of software engineer Chandrahas Maddineni.",
+    "url": "https://personal-portfolio-beta-three-45.vercel.app"
+  },
+  "me": {
+    "first": "Chandrahas",
+    "last": "Maddineni",
+    "role": "Software engineer",
+    "intro": "I build backends, distributed systems and AI tools, and I like finding out why things break.",
+    "nameStory": "In Sanskrit, chandra is the moon and hāsa is laughter. Another old word for the moon is shashin, the one with the hare. So here you are: a hare on a laughing moon.",
+    "status": "Open to software engineering roles",
+    "email": "chandrahas.maddineni@gmail.com",
+    "github": "https://github.com/MChandrahas",
+    "linkedin": "https://www.linkedin.com/in/chandrahas-maddineni-1509aa196"
+  },
+  "quips": {
+    "wake": ["Mmf. Five more minutes.", "Hee. Stop it.", "No, not the cheek!"],
+    "laugh": ["HA HA HA HA!", "HOO HOO HOO!", "AH HA HA HA!"],
+    "land": ["Oh. There's a hare on my face."],
+    "nose": ["Ah... ah... ACHOO!", "Not the nose, not the n... CHOO!"],
+    "eye": ["Ow. That's my eye.", "I need that eye."],
+    "mouth": ["Aaaaah.", "Say hello to my tonsils."],
+    "burp": ["Excuse me.", "You went down the wrong way."],
+    "dark": ["It's quiet round the back. I like it.", "Mind the dark. Someone works nights here."],
+    "stray": ["You found a stray file. It likes you.", "Another one? Take it to the shelf."],
+    "allStrays": ["Every last file, home on the shelf. HA!"],
+    "idle": ["Your feet tickle.", "Hop on my nose. Nothing will happen.", "Have you seen the back of my head? I haven't."]
+  },
+  "inks": {
+    "festival": { "sky": "#2C3FD6", "moon": "#FFC72C", "shade": "#F4502A", "ink": "#15104A", "accent": "#FF9CC8" },
+    "firefly": { "sky": "#C2185B", "moon": "#FFE08A", "shade": "#FF7A3D", "ink": "#2D0A35", "accent": "#36D6C3" },
+    "parrot": { "sky": "#00897B", "moon": "#FF9CC8", "shade": "#E0306E", "ink": "#0C2340", "accent": "#FFD23F" },
+    "marigold": { "sky": "#F2B705", "moon": "#6AD0B8", "shade": "#1F8A94", "ink": "#3A0D2E", "accent": "#E5383B" },
+    "coral": { "sky": "#FF7F6A", "moon": "#FFF1B8", "shade": "#4FB3A5", "ink": "#1B1B5A", "accent": "#2C3FD6" },
+    "limeade": { "sky": "#2F8FF0", "moon": "#D4F06A", "shade": "#1FA35B", "ink": "#0E1F4D", "accent": "#FF5D3B" },
+    "midnight": { "sky": "#140F3D", "moon": "#4D7CFE", "shade": "#2A2FA0", "ink": "#07051F", "accent": "#FFD23F" },
+    "supper": { "sky": "#8C1C13", "moon": "#F7B267", "shade": "#D1495B", "ink": "#2A0610", "accent": "#7BE0AD" },
+    "tremor": { "sky": "#00A6A6", "moon": "#FFEE93", "shade": "#FF6B35", "ink": "#12263A", "accent": "#E63462" },
+    "bubblegum": { "sky": "#F26CA7", "moon": "#FFF8E1", "shade": "#4FA3D9", "ink": "#1D1E5E", "accent": "#FFB400" },
+    "tangerine": { "sky": "#FF9F1C", "moon": "#FFFDF5", "shade": "#F0386B", "ink": "#35104A", "accent": "#118AB2" },
+    "breeze": { "sky": "#5CCBE3", "moon": "#FFD93D", "shade": "#FF7B54", "ink": "#22223B", "accent": "#E0306E" },
+    "letterbox": { "sky": "#D7263D", "moon": "#FFE9C7", "shade": "#F79D5C", "ink": "#1B1B3A", "accent": "#2EC4B6" }
+  },
+  "places": [
+    {
+      "id": "lanterns", "kind": "lanterns", "section": "project", "sign": "The Parliament of Lanterns",
+      "title": "Distributed Key-Value Store", "meta": "Java, Go, gRPC, Prometheus, Docker",
+      "lead": "Three copies of one database that have to agree on who's in charge.",
+      "body": ["My first version had a nasty bug. I killed the leader, and both survivors crowned themselves. One accepted key A, the other key B, and the data split in two for good.", "So I built leader election from the Raft paper. Now a node needs votes from a majority before it can lead, and two leaders can't share a term."],
+      "points": ["Nodes vote by term number over gRPC, with random timeouts so they rarely tie.", "A write-ahead log replays into a B+ tree after a crash.", "A small Go sidecar turns each node's state into Prometheus metrics."],
+      "tags": ["Java", "Go", "Raft", "gRPC", "Prometheus"],
+      "links": [{ "label": "Code on GitHub", "url": "https://github.com/MChandrahas/Distributed-KV-Store" }],
+      "media": [], "inks": "firefly", "lon": 105, "lat": 22
+    },
+    {
+      "id": "horn", "kind": "horn", "section": "project", "sign": "The Listening Horn",
+      "title": "Natural Language to SQL", "meta": "Python, LangChain, FastAPI, PostgreSQL, React",
+      "lead": "Ask a sales database a question in plain English. It writes the SQL, checks it, runs it and answers.",
+      "body": ["It runs on a free 9B model on a laptop. I scored it on 50 questions with known answers, then on 20 more that I never tuned it on.", "The model isn't trusted. A guard only lets one SELECT through, and the database login can't write anything, even if the guard misses something."],
+      "points": ["45 and 49 out of 50 right, in two runs.", "20 and 19 out of 20 on the questions it was never tuned on.", "Failed queries go back to the model with the error, for up to three tries."],
+      "tags": ["Python", "LangChain", "FastAPI", "PostgreSQL", "React"],
+      "links": [{ "label": "Code on GitHub", "url": "https://github.com/MChandrahas/nl-to-sql" }],
+      "media": [{ "src": "/media/nl-to-sql.webp", "alt": "The app answering which five products made the most profit, with a bar chart and the SQL it wrote" }],
+      "inks": "parrot", "lon": -64, "lat": 12
+    },
+    {
+      "id": "printer", "kind": "printer", "section": "project", "sign": "The Receipt Works",
+      "title": "Receipt Processing Service", "meta": "Python, FastAPI, Azure AI Document Intelligence, PostgreSQL, React, Docker",
+      "lead": "Photograph a receipt and get back the shop, the date and the total. If it isn't sure, it asks a person.",
+      "body": ["Reading the easy receipts is the easy part. This is built around the blurry ones: anything missing or doubtful goes to a review screen, with the photo next to what was read."],
+      "points": ["The queue is a plain PostgreSQL table, so several workers can share it without taking the same receipt.", "If a worker dies, its receipt is picked up again. Repeat receipts are flagged.", "On seven made-up test receipts, a local model got 20 of 21 fields right. The miss went to review."],
+      "tags": ["Python", "FastAPI", "Azure", "PostgreSQL", "Docker"],
+      "links": [{ "label": "Code on GitHub", "url": "https://github.com/MChandrahas/receipt-processing-service" }],
+      "media": [{ "src": "/media/receipts.webp", "alt": "The review screen, showing a blurry receipt beside the fields that were read from it" }],
+      "inks": "coral", "lon": -78, "lat": 50
+    },
+    {
+      "id": "library", "kind": "library", "section": "project", "sign": "The Library of Red Thread",
+      "title": "ScholarDesk", "meta": "Team project. Llama, Ollama, LangChain, ChromaDB, FastAPI",
+      "lead": "It answers questions about your documents, then checks its own answers against them.",
+      "body": ["I built this with two teammates. Every sentence is compared with your files and tied to the exact line behind it. If a sentence isn't in your files, the app says so."],
+      "points": ["37 of 40 held-back test questions right, up from 35 in the first version.", "Every answer cites a source, up from 68%.", "The sentence check caught 19 of 21 planted mistakes."],
+      "tags": ["Python", "RAG", "Llama", "ChromaDB", "FastAPI"],
+      "links": [{ "label": "Code on GitHub", "url": "https://github.com/MChandrahas/scholardesk" }],
+      "media": [], "inks": "marigold", "lon": -108, "lat": -2
+    },
+    {
+      "id": "shelf", "kind": "shelf", "section": "project", "sign": "The Shelf at the Edge",
+      "title": "DropShelf", "meta": "Python, GTK4, Libadwaita, Linux",
+      "lead": "Somewhere to put files down while you're moving them.",
+      "body": ["Drag files onto the shelf, go where you need them, and drag them back out. It takes images and text from the browser too.", "The Snap version refused to let go of files. I gave up on it once, came back, and fixed it for 1.1."],
+      "points": ["Pin items, search them, or take just one.", "Dragging out copies files, so the originals stay put.", "Released as a .deb and a snap, and tested on three Ubuntu versions."],
+      "tags": ["Python", "GTK4", "Linux", "Packaging"],
+      "links": [{ "label": "Download", "url": "https://github.com/MChandrahas/DropShelf/releases/latest" }, { "label": "Code on GitHub", "url": "https://github.com/MChandrahas/DropShelf" }],
+      "media": [{ "src": "/media/dropshelf.mp4", "poster": "/media/dropshelf.webp", "alt": "Dragging five files onto the shelf, opening another folder and dragging them all out" }],
+      "inks": "limeade", "lon": 76, "lat": -30
+    },
+    {
+      "id": "quake", "kind": "quake", "section": "project", "sign": "The Tremor Station",
+      "title": "CloudMetrics", "meta": "Python, Flask, React, PostgreSQL, Docker",
+      "lead": "A live pulse for a PostgreSQL database.",
+      "body": ["It reads PostgreSQL's own statistics and draws queries per second, latency and active connections, updated every second."],
+      "points": [],
+      "tags": ["Python", "Flask", "React", "PostgreSQL"],
+      "links": [{ "label": "Code on GitHub", "url": "https://github.com/MChandrahas/CloudMetrics" }],
+      "media": [{ "src": "/media/cloudmetrics.mp4", "poster": "/media/cloudmetrics.webp", "alt": "The CloudMetrics dashboard drawing live database charts" }],
+      "inks": "tremor", "lon": -150, "lat": 14
+    },
+    {
+      "id": "lighthouse", "kind": "lighthouse", "section": "work", "sign": "The Night Office",
+      "title": "Software Engineer, Hitech Software Services", "meta": "Hyderabad, India. July 2022 to May 2024",
+      "lead": "Two years of building backends, and answering when they called at 3 am.",
+      "body": ["I joined as an Associate and was promoted within 12 months."],
+      "points": ["Traced a memory leak in JWT validation with Prometheus metrics, which cut API timeouts by 60%.", "Fixed connection exhaustion at peak with PgBouncer, taking active PostgreSQL connections from 200 to 120.", "Cut Jenkins builds from 45 to 30 minutes, and added checks that caught 3 bad releases before they shipped.", "Built an exam system in React, Node.js and PostgreSQL for 500+ students at once.", "Added CloudWatch alarms and structured logs, so problems were spotted in under 5 minutes instead of 30.", "Joined the 24/7 on-call rotation, resolved 5+ critical incidents and wrote up what caused them."],
+      "tags": ["Python", "PostgreSQL", "AWS", "Jenkins", "Prometheus", "Node.js"],
+      "links": [], "media": [], "inks": "midnight", "lon": 142, "lat": -34
+    },
+    {
+      "id": "table", "kind": "table", "section": "work", "sign": "The Hungry Table",
+      "title": "Graduate Teaching Assistant, University of Central Florida", "meta": "Orlando, Florida. September 2024 to May 2026",
+      "lead": "I taught operating systems, mostly by helping people find out why their threads were stuck.",
+      "body": [],
+      "points": ["Mentored 150+ students on process synchronization, virtual memory and file systems.", "Ran weekly debugging sessions for C and C++ assignments with pthreads.", "Reviewed kernel-level projects with faculty, and explained deadlocks and race conditions to the people who wrote them."],
+      "tags": ["C", "C++", "pthreads", "Operating systems"],
+      "links": [], "media": [], "inks": "supper", "lon": 172, "lat": 34
+    },
+    {
+      "id": "bell", "kind": "bell", "section": "opensource", "sign": "The Bell That Must Ring",
+      "title": "Open source", "meta": "Canonical, CX Linux",
+      "lead": "Fixing things in projects other people depend on.",
+      "body": ["Canonical's cos-alerter raises the alarm when a monitoring system goes silent. Its own tests failed about 9 times in 60, seemingly at random. I traced that to background threads that outlived their tests and scribbled over a fake filesystem."],
+      "points": ["Canonical cos-alerter: found and fixed the flaky tests. Merged.", "CX Linux cx-core: wrote the project's troubleshooting guide. Merged."],
+      "tags": ["Python", "Testing", "Threads", "Docs"],
+      "links": [{ "label": "The cos-alerter fix", "url": "https://github.com/canonical/cos-alerter/pull/116" }, { "label": "The troubleshooting guide", "url": "https://github.com/cxlinux-ai/cx-core/pull/294" }],
+      "media": [], "inks": "bubblegum", "lon": -118, "lat": -46
+    },
+    {
+      "id": "flags", "kind": "flags", "section": "study", "sign": "The Crown",
+      "title": "Degrees and certificates", "meta": "Orlando and Amaravati",
+      "lead": "Flags I've planted so far.",
+      "body": [],
+      "points": ["Master of Science in Computer Science, University of Central Florida. GPA 3.9 of 4.0. August 2024 to May 2026.", "Bachelor of Technology in Computer Science, SRM University, Amaravati. GPA 8.2 of 10. August 2019 to May 2023.", "AWS Certified Solutions Architect, Associate. November 2026.", "Microsoft Certified: Fabric Data Engineer Associate. October 2026."],
+      "tags": [], "links": [], "media": [], "inks": "tangerine", "lon": 24, "lat": 74
+    },
+    {
+      "id": "balloon", "kind": "balloon", "section": "skills", "sign": "The Balloon Under the Chin",
+      "title": "What I travel with", "meta": "Tools and languages",
+      "lead": "Everything in the basket has been used on something you can visit here.",
+      "body": [],
+      "points": ["Languages: Java, Python, Go, C++, SQL, JavaScript, TypeScript.", "Data: PostgreSQL, MySQL, Redis, query tuning, schema design, indexing.", "Cloud and tools: AWS, Kubernetes, Docker, Jenkins, Prometheus, Git.", "Frameworks: Node.js, Express, React, Flask, REST, gRPC and Protobuf.", "AI-assisted development: Claude Code, GitHub Copilot, ChatGPT."],
+      "tags": [], "links": [], "media": [], "inks": "breeze", "lon": 12, "lat": -68
+    },
+    {
+      "id": "postbox", "kind": "postbox", "section": "contact", "sign": "The Last Postbox",
+      "title": "Write to me", "meta": "Delivered to Earth",
+      "lead": "I'm looking for software engineering work. If you have some, or you just want to argue about consensus algorithms, send a letter.",
+      "body": [], "points": [], "tags": [],
+      "links": [{ "label": "Email me", "url": "mailto:chandrahas.maddineni@gmail.com" }, { "label": "LinkedIn", "url": "https://www.linkedin.com/in/chandrahas-maddineni-1509aa196" }, { "label": "GitHub", "url": "https://github.com/MChandrahas" }],
+      "media": [], "inks": "letterbox", "lon": 62, "lat": 26
+    }
+  ]
+}

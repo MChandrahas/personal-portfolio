@@ -1,53 +1,40 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Personal Portfolio</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-              mono: ['VT323', 'monospace'],
-            },
-            animation: {
-              'fade-in-up': 'fadeInUp 1s ease-out forwards',
-              'gradient-pan': 'gradientPan 15s ease infinite',
-            },
-            keyframes: {
-              fadeInUp: {
-                '0%': { opacity: '0', transform: 'translateY(20px)' },
-                '100%': { opacity: '1', transform: 'translateY(0)' },
-              },
-              gradientPan: {
-                '0%': { backgroundPosition: '0% 50%' },
-                '50%': { backgroundPosition: '100% 50%' },
-                '100%': { backgroundPosition: '0% 50%' },
-              },
-            },
-          },
-        },
-      }
-    </script>
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0"
-  }
-}
-</script>
-</head>
-  <body class="bg-black text-white antialiased">
-    <div id="root"></div>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--head-->
+    <script src="/boot.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#plain">Skip to the plain version</a>
+    <div id="world">
+      <canvas id="moon" aria-hidden="true"></canvas>
+      <div id="title"></div>
+      <div id="tags"></div>
+      <nav id="bar" aria-label="Main">
+        <button id="home"></button>
+        <span></span>
+        <button id="open-index">Places</button>
+        <button id="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 26 22" aria-hidden="true"><path d="M2 8h5l6-5v16l-6-5H2z" fill="currentColor"/><path class="wave" d="M17 7q3 4 0 8M20.5 4q5.5 7 0 14"/><path class="cut" d="M17 8l6 6M23 8l-6 6"/></svg></button>
+        <a href="#plain" aria-label="Plain version">Plain<i> version</i></a>
+      </nav>
+      <div id="cover">
+        <p id="who"></p>
+        <div>
+          <p id="status"></p>
+          <button id="tickle">Tickle the moon</button>
+        </div>
+      </div>
+      <p id="says" aria-live="polite"></p>
+      <p id="hint"></p>
+      <aside id="card" hidden></aside>
+      <dialog id="index" aria-labelledby="index-h"><button class="x">Close</button><h2 id="index-h">Where to?</h2><ul></ul></dialog>
+      <svg id="feather" viewBox="0 0 60 120" aria-hidden="true"><path d="M8 4C40 8 56 40 46 84c-2 8-8 14-12 18C14 78 0 40 8 4z"/><path d="M8 4c10 40 18 70 30 112M18 40l-6-4M24 60l-9-5M30 80l-9-5M26 34l10-8M33 56l12-9M38 78l10-8"/></svg>
+    </div>
+    <main id="plain"><!--plain--></main>
+    <a class="return" href="#">Back to the moon</a>
+    <script type="module" src="/src/world/main.ts"></script>
   </body>
 </html>

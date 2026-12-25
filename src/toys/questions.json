@@ -1,0 +1,6 @@
+[
+  { "q": "How many products are in each category?", "sql": "SELECT category, COUNT(*) AS product_count\nFROM products\nGROUP BY category\nORDER BY product_count DESC", "rows": [["Accessories", "5"], ["Laptops", "4"], ["Phones", "4"], ["Audio", "4"], ["Furniture", "3"]] },
+  { "q": "Which product was returned as defective most often?", "sql": "SELECT p.name AS product_name, COUNT(*) AS return_count\nFROM returns r\nJOIN order_items oi USING (order_item_id)\nJOIN products p ON oi.product_id = p.product_id\nWHERE r.reason = 'Defective'\nGROUP BY p.product_id, p.name\nORDER BY return_count DESC\nLIMIT 1", "rows": [["Standing Desk", "12"]] },
+  { "q": "How many customers have never placed an order?", "sql": "SELECT COUNT(c.customer_id) AS customer_count\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL", "rows": [["customers", "20"]] },
+  { "q": "Show revenue by region.", "sql": "SELECT c.region, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS revenue\nFROM orders o\nJOIN order_items oi USING (order_id)\nJOIN customers c ON o.customer_id = c.customer_id\nWHERE o.status <> 'cancelled'\nGROUP BY c.region\nORDER BY revenue DESC", "rows": [["North America", "3,124,742.60"], ["Europe", "2,314,356.05"], ["Asia Pacific", "1,951,156.60"]] }
+]
