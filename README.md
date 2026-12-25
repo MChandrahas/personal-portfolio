@@ -17,7 +17,7 @@ There are also seven lost files to bring home. Don't step on the nose.
 
 ## Changing the content
 
-Go to `/admin` on the site. It has forms for every word, picture, colour and place, with a live preview, and publishing makes one commit to this repository. You need a GitHub key for this repository, and the portal walks you through making one. The key stays in your browser. Without a key, the portal can look but not publish.
+Go to `/admin` on the site. It has forms for every word, picture, colour and place, with a live preview, and publishing makes one commit to this repository. You need a GitHub key for this repository, and the portal walks you through making one. The key stays in your browser, and the editor stays hidden until you sign in.
 
 Everything it edits is in [`content/content.json`](content/content.json).
 

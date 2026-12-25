@@ -12,7 +12,7 @@ export const withToken = (token: string): Request => async (path, init = {}) => 
     r = await fetch(`https://api.github.com${path}`, { method: init.method ?? 'GET', cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' }, body: init.body ? JSON.stringify(init.body) : undefined });
   } catch { throw new GitHubError(0, 'Couldn’t reach GitHub. Check your internet connection and try again.'); }
   if (r.ok) return r.status === 204 ? null : r.json();
-  const why = r.status === 401 ? 'GitHub didn’t accept the key. It may have expired. Sign out, then make a new one.'
+  const why = r.status === 401 ? 'GitHub didn’t accept the key. It may have expired. Make a new one and sign in again.'
     : r.status === 403 || r.status === 404 ? 'This key isn’t allowed to do that. Make a new one for personal-portfolio with “Contents: Read and write”.'
     : r.status === 409 || r.status === 422 ? 'The site changed while you were publishing. Try again.' : `GitHub had a problem (${r.status}). Try again in a minute.`;
   throw new GitHubError(r.status, why);

@@ -4,7 +4,7 @@ import './admin.css';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { KINDS, problems, SECTIONS, type Content, type Inks, type Kind, type Media, type Place, type Section } from '../content';
-import { changes, load, publish, REPO, tidy, versions, withToken, type Upload, type Version } from './github';
+import { changes, GitHubError, load, publish, REPO, tidy, versions, withToken, type Upload, type Version } from './github';
 
 const KEY = 'portal-key', DRAFT = 'portal-draft';
 const TOKEN_URL = `https://github.com/settings/personal-access-tokens/new?name=Moon+portal&description=${encodeURIComponent('Lets the portfolio portal publish changes. Only needs the personal-portfolio repository.')}&target_name=${REPO.split('/')[0]}&expires_in=365&contents=write`;
@@ -71,34 +71,38 @@ function PlaceEditor({ c, p, set, remove, duplicate, uploads, addUpload, rename 
 
 const QUIPS: Record<string, string> = { wake: 'While being tickled awake', laugh: 'Laughing out loud', land: 'When the hare first lands', idle: 'When nothing is happening', nose: 'Stepping on the nose', eye: 'Stepping on an eye', mouth: 'Near the mouth', burp: 'After swallowing the hare', dark: 'On the dark side', stray: 'Finding a lost file', allStrays: 'When every file is home' };
 
-function SignIn({ done, close }: { done: (t: string, keep: boolean) => Promise<void>; close: () => void }) {
-  const [t, setT] = useState(''), [keep, setKeep] = useState(true), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
+function SignIn({ done, why }: { done: (t: string, keep: boolean) => Promise<void>; why: string }) {
+  const [t, setT] = useState(''), [keep, setKeep] = useState(true), [err, setErr] = useState(why), [busy, setBusy] = useState(false);
   return <form className="sign" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(''); try { await done(t.trim(), keep); } catch (x) { setErr((x as Error).message); } setBusy(false); }}>
-    <h2>Sign in to publish</h2><p>Your site lives in your GitHub account, so the portal needs a key from GitHub. You only do this once a year.</p>
+    <h1>Moon portal</h1><p>This is where Chandrahas edits this site. Just looking around? <a href="/">Go to the moon</a>.</p><p>Your site lives in your GitHub account, so the portal needs a key from GitHub. You only do this once a year.</p>
     <ol><li><a href={TOKEN_URL} target="_blank" rel="noopener">Open GitHub’s key page</a>. The name, expiry and permission are already filled in.</li><li>Under “Repository access”, choose “Only select repositories”, then pick <b>personal-portfolio</b>.</li><li>Press “Generate token”, copy it, and paste it here.</li></ol>
     <Field label="Your key"><input type="password" autoComplete="off" value={t} onChange={(e) => setT(e.target.value)} placeholder="github_pat_..." /></Field>
     <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />Remember it on this computer</label>
     <small>The key stays in this browser and is only ever sent to GitHub. Don’t tick “remember” on a shared computer.</small>{err && <p className="bad" role="alert">{err}</p>}
-    <div className="acts"><button className="go" disabled={!t.trim() || busy}>{busy ? 'Checking...' : 'Sign in'}</button><button type="button" onClick={close}>Not now</button></div>
+    <div className="acts"><button className="go" disabled={!t.trim() || busy}>{busy ? 'Checking...' : 'Sign in'}</button></div>
   </form>;
 }
 
 function App() {
+  const [key, setKey] = useState(() => sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? ''), [why, setWhy] = useState('');
+  const signIn = async (t: string, keep: boolean) => { await load(withToken(t)); sessionStorage.setItem(KEY, t); if (keep) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); setKey(t); };
+  const signOut = (reason = '') => { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); setWhy(reason); setKey(''); };
+  return key ? <Editor token={key} signOut={signOut} /> : <main className="gate"><SignIn done={signIn} why={why} /></main>;
+}
+
+function Editor({ token: key, signOut }: { token: string; signOut: (why?: string) => void }) {
   const [draft, setDraft] = useState<Content | null>(null), [base, setBase] = useState<Content | null>(null), [sha, setSha] = useState(''), [uploads, setUploads] = useState<Uploads>({});
-  const [tab, setTab] = useState('you'), [key, setKey] = useState(() => sessionStorage.getItem(KEY) ?? localStorage.getItem(KEY) ?? ''), [signing, setSigning] = useState(false), [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null), [busy, setBusy] = useState(false), [past, setPast] = useState<Version[] | null>(null), [full, setFull] = useState(false);
+  const [tab, setTab] = useState('you'), [saved, setSaved] = useState<Content | null>(null), [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null), [busy, setBusy] = useState(false), [past, setPast] = useState<Version[] | null>(null), [full, setFull] = useState(false);
   const undo = useRef<Content[]>([]), last = useRef({ tag: '', at: 0 }), frame = useRef<HTMLIFrameElement>(null), [live, setLive] = useState(false), [, bump] = useState(0);
 
-  const fresh = useCallback(async (token: string) => {
-    if (token) { const r = await load(withToken(token)); setBase(r.content); setDraft(r.content); setSha(r.sha); }
-    else { const c: Content = await (await fetch('/content.json', { cache: 'no-store' })).json(); setBase(c); setDraft(c); setSha(''); }
-    setUploads({}); undo.current = []; localStorage.removeItem(DRAFT);
-  }, []);
+  const fresh = useCallback(async () => { const r = await load(withToken(key)); setBase(r.content); setDraft(r.content); setSha(r.sha); setUploads({}); undo.current = []; localStorage.removeItem(DRAFT); }, [key]);
   useEffect(() => {
-    const s = read<Saved>(DRAFT); if (s?.content && s.base && !(key && !s.sha)) { setDraft(s.content); setBase(s.base); setSha(s.sha); setUploads(s.uploads ?? {}); setNote({ text: 'Picked up where you left off. These changes aren’t published yet.' }); return; }
-    fresh(key).catch((e) => { setNote({ text: (e as Error).message, bad: true }); fresh('').catch(() => setNote({ text: 'Couldn’t load the site’s content. Reload the page.', bad: true })); });
+    const s = read<Saved>(DRAFT); if (s?.content && s.base && s.sha) { setDraft(s.content); setBase(s.base); setSha(s.sha); setUploads(s.uploads ?? {}); setNote({ text: 'Picked up where you left off.' }); return; }
+    fresh().catch((e) => { if (e instanceof GitHubError && [401, 403, 404].includes(e.status)) signOut(e.message); else setNote({ text: (e as Error).message, bad: true }); });
   }, []); // eslint-disable-line
   const diff = useMemo(() => (draft && base ? changes(base, tidy(draft)) : []), [draft, base]), wrong = useMemo(() => (draft ? problems(tidy(draft)) : []), [draft]);
-  useEffect(() => { if (!draft || !base) return; const t = setTimeout(() => { if (!diff.length) return localStorage.removeItem(DRAFT); try { localStorage.setItem(DRAFT, JSON.stringify({ content: draft, base, sha, uploads })); } catch { setNote({ text: 'Your new pictures are too big to keep as a draft here. Publish before you close this tab.', bad: true }); } }, 500); return () => clearTimeout(t); }, [draft, base, sha, uploads, diff]);
+  const save = () => { if (!draft || !base) return; if (!diff.length) return localStorage.removeItem(DRAFT); try { localStorage.setItem(DRAFT, JSON.stringify({ content: draft, base, sha, uploads })); setSaved(draft); } catch { setNote({ text: 'Your new pictures are too big to keep as a draft here. Publish before you close this tab.', bad: true }); } };
+  useEffect(() => { const t = setTimeout(save, 500); return () => clearTimeout(t); }, [draft, base, sha, uploads, diff]); // eslint-disable-line
 
   // The preview is the real site, fed with the draft.
   useEffect(() => { const f = (e: MessageEvent) => { if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.ready) setLive(true); }; addEventListener('message', f); return () => removeEventListener('message', f); }, []);
@@ -106,7 +110,7 @@ function App() {
   useEffect(() => { if (!live || !draft || problems(tidy(draft)).some((x) => /colour|position|object|address/i.test(x))) return; const t = setTimeout(() => send({ content: { ...draft, places: draft.places.map((p) => ({ ...p, media: p.media.map((m) => ({ ...m, src: uploads[m.src] ?? m.src })) })) } }), 350); return () => clearTimeout(t); }, [live, draft, uploads]);
   useEffect(() => { if (live) send({ show: draft?.places.some((p) => p.id === tab && !p.hidden) ? tab : '', cover: tab === 'you' }); }, [live, tab]); // eslint-disable-line
 
-  const edit = (f: (c: Content) => Content, tag: string) => { if (!draft) return; const now = Date.now(); if (tag !== last.current.tag || now - last.current.at > 900) { undo.current.push(draft); if (undo.current.length > 80) undo.current.shift(); } last.current = { tag, at: now }; setDraft(f(draft)); };
+  const edit = (f: (c: Content) => Content, tag: string) => { if (!draft) return; const now = Date.now(); if (tag !== last.current.tag || now - last.current.at > 900) { undo.current.push(draft); if (undo.current.length > 80) undo.current.shift(); } last.current = { tag, at: now }; if (!busy) setNote(null); setDraft(f(draft)); };
   const back = () => { const c = undo.current.pop(); if (c) { last.current.tag = ''; setDraft(c); if (!c.places.some((p) => p.id === tab) && !['you', 'moon', 'colours', 'history'].includes(tab)) setTab('you'); } bump((n) => n + 1); };
   if (!draft || !base) return <main className="wait"><p>{note?.text ?? 'Waking the moon...'}</p></main>;
 
@@ -119,26 +123,21 @@ function App() {
   const shift = (i: number, by: number) => edit((c) => { const a = [...c.places], [x] = a.splice(i, 1); a.splice(i + by, 0, x); return { ...c, places: a }; }, `order${Date.now()}`);
   const me = (k: keyof Content['me']) => (v: string) => edit((c) => ({ ...c, me: { ...c.me, [k]: v } }), `me.${k}`), site = (k: keyof Content['site']) => (v: string) => edit((c) => ({ ...c, site: { ...c.site, [k]: v } }), `site.${k}`);
 
-  const signIn = async (t: string, keep: boolean) => {
-    const r = await load(withToken(t)); sessionStorage.setItem(KEY, t); if (keep) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); setKey(t); setSigning(false);
-    const mine = diff.length > 0; setBase(r.content); setSha(r.sha); if (!mine) setDraft(r.content); setNote({ text: mine ? 'Signed in. Your changes are still here, ready to publish.' : 'Signed in.' });
-  };
-  const signOut = () => { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); setKey(''); setNote({ text: 'Signed out. The key is gone from this browser.' }); };
   const go = async () => {
-    if (!key) return setSigning(true); if (wrong.length || busy) return; setBusy(true); setNote({ text: 'Publishing...' });
+    if (wrong.length || busy) return; setBusy(true); setNote({ text: 'Publishing...' });
     try {
       const next = tidy(draft), text = JSON.stringify(next), used: Upload[] = Object.entries(uploads).filter(([k]) => text.includes(k)).map(([k, d]) => ({ path: `public${k}`, base64: d.slice(d.indexOf(',') + 1) }));
-      const s = await publish(withToken(key), next, used, sha, `Portal: ${diff.join(', ')}`.slice(0, 200)); setSha(s); setBase(next); setDraft(next); undo.current = []; setPast(null); localStorage.removeItem(DRAFT); setNote({ text: 'Published. The live site is rebuilding, which usually takes about a minute.' });
+      const s = await publish(withToken(key), next, used, sha, `Portal: ${diff.join(', ')}`.slice(0, 200)); setSha(s); setBase(next); setDraft((d) => (d === draft ? next : d)); undo.current = []; setPast(null); localStorage.removeItem(DRAFT); setNote({ text: 'Published. The live site is rebuilding, which usually takes about a minute.' });
       // Watch the live site until the new version shows up.
-      if (location.hostname !== 'localhost') for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 6000)); try { if (JSON.stringify(await (await fetch(`/content.json?${Date.now()}`, { cache: 'no-store' })).json()) === text) { setNote({ text: 'Your changes are live.' }); setUploads({}); break; } } catch { /* still building */ } if (i === 39) setNote({ text: 'Published, but the live site hasn’t updated after 4 minutes. Check the latest build on Vercel.', bad: true }); }
+      if (location.hostname !== 'localhost') for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 6000)); try { if (JSON.stringify(await (await fetch(`/content.json?${Date.now()}`, { cache: 'no-store' })).json()) === text) { setNote({ text: 'What you published is live.' }); setUploads((u) => Object.fromEntries(Object.entries(u).filter(([k]) => !text.includes(k)))); break; } } catch { /* still building */ } if (i === 39) setNote({ text: 'Published, but the live site hasn’t updated after 4 minutes. Check the latest build on Vercel.', bad: true }); }
     } catch (e) { setNote({ text: (e as Error).message, bad: true }); } finally { setBusy(false); }
   };
-  const openHistory = async () => { setTab('history'); if (!key || past) return; try { setPast(await versions(withToken(key))); } catch (e) { setNote({ text: (e as Error).message, bad: true }); } };
+  const openHistory = async () => { setTab('history'); if (past) return; try { setPast(await versions(withToken(key))); } catch (e) { setNote({ text: (e as Error).message, bad: true }); } };
 
   return <div className={`app${full ? ' full' : ''}`}>
-    <header className="bar"><h1>Moon portal</h1><p role="status" className={note?.bad ? 'bad' : ''}>{note?.text}</p>
+    <header className="bar"><h1>Moon portal</h1><p role="status" className={note?.bad ? 'bad' : ''}>{note?.text}</p>{!!diff.length && (saved === draft || !note?.bad) && <p className="draft">{saved === draft ? 'Draft saved in this browser, not live yet' : 'Saving draft...'}</p>}
       <button onClick={back} disabled={!undo.current.length}>Undo</button><button className="see" onClick={() => setFull(!full)}>{full ? 'Back to editing' : 'Preview'}</button>
-      {key ? <button onClick={signOut}>Sign out</button> : <button onClick={() => setSigning(true)}>Sign in</button>}
+      <button onClick={() => { save(); signOut(); }}>Sign out</button>
       <button className="go" onClick={go} disabled={!diff.length || !!wrong.length || busy}>{busy ? 'Publishing...' : diff.length ? `Publish ${diff.length} ${diff.length === 1 ? 'change' : 'changes'}` : 'Nothing to publish'}</button></header>
     <nav><ul><li><button aria-current={tab === 'you'} onClick={() => setTab('you')}>About you</button></li></ul>
       <h2>Places</h2><ul>{draft.places.map((p, i) => <li key={p.id}><button aria-current={tab === p.id} onClick={() => setTab(p.id)}><Swatch inks={draft.inks[p.inks]} /><span>{p.title || 'Untitled'}{p.hidden && <small> (hidden)</small>}</span></button>{tab === p.id && <span className="move"><button disabled={!i} onClick={() => shift(i, -1)} aria-label="Move up">↑</button><button disabled={i === draft.places.length - 1} onClick={() => shift(i, 1)} aria-label="Move down">↓</button></span>}</li>)}</ul><button className="add" onClick={() => addPlace()}>Add a place</button>
@@ -153,11 +152,10 @@ function App() {
       {tab === 'moon' && <><header className="top"><h2>What the moon says</h2></header><p>Put one line on each row. The moon picks one at random.</p><fieldset>{Object.entries(QUIPS).map(([k, l]) => <Area key={k} label={l} rows={Math.max(2, (draft.quips[k] ?? []).length)} value={(draft.quips[k] ?? []).join('\n')} set={(v) => edit((c) => ({ ...c, quips: { ...c.quips, [k]: v.split('\n') } }), `q.${k}`)} />)}</fieldset></>}
       {tab === 'colours' && <><header className="top"><h2>Colours</h2><button onClick={() => { let n = 2; while (draft.inks[`mix-${n}`]) n++; edit((c) => ({ ...c, inks: { ...c.inks, [`mix-${n}`]: { ...c.inks.festival } } }), 'inkadd'); }}>Add a set</button></header><p>The whole world is printed with five colours at a time. Each place uses one set, and “festival” is the front page.</p>
         {Object.entries(draft.inks).map(([name, set]) => { const users = draft.places.filter((p) => p.inks === name); return <fieldset key={name} className="inks"><legend>{name}</legend>{(['sky', 'moon', 'shade', 'accent', 'ink'] as const).map((k) => <label key={k}><input type="color" value={set[k]} onChange={(e) => edit((c) => ({ ...c, inks: { ...c.inks, [name]: { ...c.inks[name], [k]: e.target.value.toUpperCase() } } }), `ink.${name}.${k}`)} />{{ sky: 'Sky', moon: 'Ground', shade: 'Shadows', accent: 'Accent', ink: 'Outlines' }[k]}</label>)}<small>{name === 'festival' ? 'Front page. ' : ''}{users.length ? `Used by ${users.map((u) => u.title).join(', ')}` : name === 'festival' ? '' : 'Not used'}</small>{!users.length && name !== 'festival' && <button onClick={() => edit((c) => { const { [name]: _, ...rest } = c.inks; return { ...c, inks: rest }; }, `inkdel${name}`)}>Delete</button>}</fieldset>; })}</>}
-      {tab === 'history' && <><header className="top"><h2>Earlier versions</h2></header>{!key ? <p>Sign in to see earlier versions of your site.</p> : !past ? <p>Loading...</p> : <ul className="past">{past.map((v, i) => <li key={v.sha}><div><b>{v.message.replace(/^Portal: /, '')}</b><small>{new Date(v.date).toLocaleString()}</small></div>{i === 0 ? <small>Live now</small> : <button onClick={async () => { try { const r = await load(withToken(key), v.sha); edit(() => r.content, `v${v.sha}`); setNote({ text: 'That version is loaded. Look around, then press Publish to bring it back.' }); } catch (e) { setNote({ text: (e as Error).message, bad: true }); } }}>Bring back</button>}</li>)}</ul>}
-        {!!diff.length && <><h3>Not published yet</h3><ul className="diff">{diff.map((d) => <li key={d}>{d}</li>)}</ul><button onClick={() => { fresh(key).then(() => { setTab('you'); setNote({ text: 'Back to what’s live.' }); }).catch((e) => setNote({ text: (e as Error).message, bad: true })); }}>Start again from the live site</button></>}</>}
+      {tab === 'history' && <><header className="top"><h2>Earlier versions</h2></header>{!past ? <p>Loading...</p> : <ul className="past">{past.map((v, i) => <li key={v.sha}><div><b>{v.message.replace(/^Portal: /, '')}</b><small>{new Date(v.date).toLocaleString()}</small></div>{i === 0 ? <small>Live now</small> : <button onClick={async () => { try { const r = await load(withToken(key), v.sha); edit(() => r.content, `v${v.sha}`); setNote({ text: 'That version is loaded. Look around, then press Publish to bring it back.' }); } catch (e) { setNote({ text: (e as Error).message, bad: true }); } }}>Bring back</button>}</li>)}</ul>}
+        {!!diff.length && <><h3>Not published yet</h3><ul className="diff">{diff.map((d) => <li key={d}>{d}</li>)}</ul><button onClick={() => { fresh().then(() => { setTab('you'); setNote({ text: 'Back to what’s live.' }); }).catch((e) => setNote({ text: (e as Error).message, bad: true })); }}>Start again from the live site</button></>}</>}
     </main>
     <aside><iframe ref={frame} src="/?preview" title="Live preview of your site" /></aside>
-    {signing && <div className="over"><SignIn done={signIn} close={() => setSigning(false)} /></div>}
   </div>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
