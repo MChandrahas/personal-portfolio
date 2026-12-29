@@ -393,7 +393,7 @@
       "kind": "lighthouse",
       "section": "work",
       "sign": "The Night Office",
-      "title": "Software Engineer, Hitech Software Services",
+      "title": "Software Engineer, Ernst & Young",
       "meta": "Hyderabad, India. July 2022 to May 2024",
       "lead": "Two years of building backends, and answering when they called at 3 am.",
       "body": [
@@ -557,6 +557,40 @@
       "inks": "letterbox",
       "lon": 62,
       "lat": 26
+    },
+    {
+      "id": "lighthouse-2",
+      "kind": "lighthouse",
+      "section": "work",
+      "sign": "The Night Office",
+      "title": "Software Engineer, Hitech Software Services",
+      "meta": "Hyderabad, India. July 2022 to May 2024",
+      "lead": "Two years of building backends, and answering when they called at 3 am.",
+      "body": [
+        "I joined as an Associate and was promoted within 12 months."
+      ],
+      "points": [
+        "Traced a memory leak in JWT validation with Prometheus metrics, which cut API timeouts by 60%.",
+        "Fixed connection exhaustion at peak with PgBouncer, taking active PostgreSQL connections from 200 to 120.",
+        "Cut Jenkins builds from 45 to 30 minutes, and added checks that caught 3 bad releases before they shipped.",
+        "Built an exam system in React, Node.js and PostgreSQL for 500+ students at once.",
+        "Added CloudWatch alarms and structured logs, so problems were spotted in under 5 minutes instead of 30.",
+        "Joined the 24/7 on-call rotation, resolved 5+ critical incidents and wrote up what caused them."
+      ],
+      "tags": [
+        "Python",
+        "PostgreSQL",
+        "AWS",
+        "Jenkins",
+        "Prometheus",
+        "Node.js"
+      ],
+      "links": [],
+      "media": [],
+      "inks": "midnight",
+      "lon": -170,
+      "lat": -30,
+      "hidden": true
     }
   ]
 }
