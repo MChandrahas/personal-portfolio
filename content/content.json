@@ -396,9 +396,7 @@
       "title": "Software Engineer, Ernst & Young",
       "meta": "Hyderabad, India. July 2022 to May 2024",
       "lead": "Two years of building backends, and answering when they called at 3 am.",
-      "body": [
-        "I joined as an Associate and was promoted within 12 months."
-      ],
+      "body": [],
       "points": [
         "Traced a memory leak in JWT validation with Prometheus metrics, which cut API timeouts by 60%.",
         "Fixed connection exhaustion at peak with PgBouncer, taking active PostgreSQL connections from 200 to 120.",
@@ -566,9 +564,7 @@
       "title": "Software Engineer, Hitech Software Services",
       "meta": "Hyderabad, India. July 2022 to May 2024",
       "lead": "Two years of building backends, and answering when they called at 3 am.",
-      "body": [
-        "I joined as an Associate and was promoted within 12 months."
-      ],
+      "body": [],
       "points": [
         "Traced a memory leak in JWT validation with Prometheus metrics, which cut API timeouts by 60%.",
         "Fixed connection exhaustion at peak with PgBouncer, taking active PostgreSQL connections from 200 to 120.",
